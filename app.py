@@ -1,7 +1,21 @@
 import streamlit as st
+import pandas as pd
 
-# Title
+# Sidebar: Client Information Form
+st.sidebar.header("Client Information")
+client_name = st.sidebar.text_input("Full Name")
+client_email = st.sidebar.text_input("Email Address")
+assessment_date = st.sidebar.date_input("Date of Assessment")
+client_notes = st.sidebar.text_area("Notes or Reference ID")
+
+# Display client information at the top
 st.title("OINP Points Calculator Tool")
+st.subheader("Client Information")
+st.write(f"**Name:** {client_name}")
+st.write(f"**Email:** {client_email}")
+st.write(f"**Assessment Date:** {assessment_date}")
+if client_notes:
+    st.write(f"**Notes:** {client_notes}")
 
 # Stream selection
 stream = st.selectbox("Select OINP Stream", ["International Student Stream", "Foreign Worker Stream", "In-Demand Skills Stream"])
@@ -64,4 +78,28 @@ st.write(f"🎯 Your total score for the {stream} is: **{total_score}**")
 # Display detailed breakdown
 with st.expander("📊 Detailed Score Breakdown"):
     for factor, score in score_breakdown.items():
+        st.write(f"- {factor}: {score} / {criteria[stream][factor]}")
+
+# Prepare data for export
+client_data = {
+    "Name": client_name,
+    "Email": client_email,
+    "Assessment Date": assessment_date,
+    "Notes": client_notes,
+    "Stream": stream,
+    "Total Score": total_score
+}
+client_data.update(score_breakdown)
+
+df = pd.DataFrame([client_data])
+
+# Save & Download button
+csv = df.to_csv(index=False).encode('utf-8')
+st.download_button(
+    label="📥 Save & Download CSV",
+    data=csv,
+    file_name=f"{client_name.replace(' ', '_')}_OINP_Assessment.csv",
+    mime='text/csv'
+)
+ems():
         st.write(f"- {factor}: {score} / {criteria[stream][factor]}")
